@@ -1,0 +1,49 @@
+Retrieval-Augmented Generation (RAG)
+
+Retrieval-Augmented Generation (RAG) is a technique in natural language processing that combines information retrieval with large language model (LLM) text generation. Instead of relying solely on a model's parametric knowledge (knowledge baked in during training), RAG systems dynamically fetch relevant documents from an external knowledge base at inference time and condition the LLM's output on that retrieved context.
+
+How RAG Works
+
+A RAG pipeline typically consists of two stages: retrieval and generation.
+
+In the retrieval stage, the user's query is encoded into a dense vector using an embedding model (such as OpenAI's text-embedding-3-small). This query vector is compared against a pre-built vector index of document chunks using approximate nearest-neighbour search. The top-k most similar chunks are returned as context.
+
+In the generation stage, the retrieved chunks are concatenated with the original query and passed as a prompt to a language model. The LLM is instructed to answer the question using only the provided context, which significantly reduces hallucination compared to open-ended generation.
+
+The RAG Triad
+
+The RAG Triad is a framework for evaluating the quality of a RAG pipeline across three dimensions:
+
+1. Context Relevance: Measures whether the retrieved chunks are actually relevant to the user's query. A low context relevance score indicates that the retriever is returning off-topic documents, which will degrade answer quality regardless of how good the generator is.
+
+2. Faithfulness (Groundedness): Measures whether the generated answer is fully grounded in the retrieved context. A low faithfulness score indicates that the model is hallucinating — making claims that cannot be verified from the provided context. This is the most critical dimension for production RAG systems.
+
+3. Answer Relevance: Measures whether the final answer actually addresses the user's original question. An answer can be faithful to the context yet still fail to answer what was asked if the context itself was off-topic or if the generator drifted.
+
+Vector Databases
+
+Vector databases are purpose-built storage systems for high-dimensional embeddings. They support fast approximate nearest-neighbour (ANN) search, which is essential for efficient retrieval in RAG systems. Popular options include ChromaDB, Pinecone, Weaviate, and FAISS.
+
+ChromaDB is an open-source, locally-persistent vector database that is well-suited for prototyping and small-to-medium scale deployments. Documents are stored alongside their embeddings and metadata, and the collection can be persisted to disk and reloaded without re-embedding.
+
+Chunking Strategies
+
+Because language models have a finite context window, documents must be split into smaller chunks before embedding. Common strategies include:
+
+- Fixed-size chunking: Split by a fixed number of tokens or characters, optionally with overlap. Simple and predictable but may cut sentences mid-thought.
+- Recursive character splitting: Attempt to split on natural boundaries (paragraphs, then sentences, then words) and fall back to character-level splits only when necessary. This is the strategy implemented by LangChain's RecursiveCharacterTextSplitter and is generally preferred.
+- Semantic chunking: Group sentences by semantic similarity before splitting. More expensive but produces more coherent chunks.
+
+Chunk overlap (retaining the last N characters/tokens of the previous chunk at the start of the next) helps preserve context across chunk boundaries.
+
+LangChain and LangGraph
+
+LangChain is a Python framework that provides building blocks for LLM applications: prompt templates, chat model wrappers, document loaders, text splitters, vector store integrations, and retrieval chains.
+
+LangGraph is an extension of LangChain for building stateful, multi-step workflows as directed graphs. Each node in the graph is a Python function that reads from and writes to a shared state object. Conditional edges allow the graph to branch based on runtime values, enabling patterns like retry loops, human-in-the-loop review, and multi-agent orchestration.
+
+Self-Correcting RAG
+
+A self-correcting RAG system uses LLM-as-a-Judge evaluators to score each stage of the pipeline and automatically re-route execution when quality thresholds are not met. For example, if the faithfulness score for a generated answer falls below 0.7, the system can trigger a rewrite node that re-generates the answer with a stricter grounding instruction, then re-evaluates, up to a configurable maximum number of retries.
+
+This approach trades latency for quality and is particularly useful in high-stakes domains where hallucinated answers are unacceptable.

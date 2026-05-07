@@ -1,0 +1,62 @@
+# --- Secrets ---
+.env
+.env.local
+*.pem
+*.key
+
+# --- Virtual environments ---
+.venv/
+
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+build/
+dist/
+.eggs/
+*.manifest
+*.spec
+
+# --- Project-specific generated data ---
+# Vector DB is rebuildable via `python main.py --ingest`, no need to commit
+chroma_db/
+# Local Chroma cache for default embedding models
+.chroma/
+# LangChain / LangGraph local cache
+.langchain.db
+.langgraph_api/
+
+# --- Testing & coverage ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.mypy_cache/
+.ruff_cache/
+
+# --- Jupyter / IPython ---
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# --- IDE / editor ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.cursor/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs ---
+*.log
+logs/
